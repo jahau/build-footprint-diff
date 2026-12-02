@@ -1,0 +1,16 @@
+# Synthetic release build of the same app, version 1.5.0: <size><TAB><path>
+5033984	bin/app.exe
+18874368	bin/app.pdb
+2457600	bin/core.dll
+7340032	bin/render.dll
+5135360	bin/libcrypto-3.dll
+1114112	plugins/export-pdf.dll
+524288	plugins/export-svg.dll
+786432	plugins/export-webp.dll
+3014656	resources/icons.pak
+412672	resources/locales/en.pak
+398336	resources/locales/fi.pak
+421888	resources/locales/de.pak
+405504	resources/locales/sv.pak
+1071	docs/LICENSE.txt
+49980	docs/THIRD-PARTY-NOTICES.txt
