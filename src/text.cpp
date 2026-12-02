@@ -24,7 +24,7 @@ std::string hex4(std::uint32_t cp) {
     return s;
 }
 
-void append_utf8(std::string& out, std::uint32_t cp) {
+[[maybe_unused]] void append_utf8(std::string& out, std::uint32_t cp) {  // used on Windows only
     if (cp < 0x80) {
         out += static_cast<char>(cp);
     } else if (cp < 0x800) {
