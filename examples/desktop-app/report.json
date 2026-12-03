@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "tool": {"name": "build-footprint-diff", "version": "0.1.0"},
+  "old": {"label": "v1.4.0", "files": 13, "symlinks": 0, "otherEntries": 0, "bytes": 24787588, "inaccessible": 0},
+  "new": {"label": "v1.5.0", "files": 15, "symlinks": 0, "otherEntries": 0, "bytes": 45970283, "inaccessible": 0},
+  "total": {"key": "total", "oldBytes": 24787588, "newBytes": 45970283, "deltaBytes": 21182695, "percent": 85.46, "oldEntries": 13, "newEntries": 15, "counts": {"added": 3, "removed": 1, "changed": 5, "unchanged": 7}},
+  "changes": [
+    {"path": "bin/app.exe", "status": "changed", "oldKind": "file", "newKind": "file", "oldBytes": 4812800, "newBytes": 5033984, "deltaBytes": 221184, "percent": 4.60},
+    {"path": "bin/app.pdb", "status": "added", "oldKind": null, "newKind": "file", "oldBytes": null, "newBytes": 18874368, "deltaBytes": 18874368, "percent": null},
+    {"path": "bin/render.dll", "status": "changed", "oldKind": "file", "newKind": "file", "oldBytes": 6291456, "newBytes": 7340032, "deltaBytes": 1048576, "percent": 16.67},
+    {"path": "bin/zlib1.dll", "status": "removed", "oldKind": "file", "newKind": null, "oldBytes": 89600, "newBytes": null, "deltaBytes": -89600, "percent": null},
+    {"path": "docs/THIRD-PARTY-NOTICES.txt", "status": "changed", "oldKind": "file", "newKind": "file", "oldBytes": 48213, "newBytes": 49980, "deltaBytes": 1767, "percent": 3.66},
+    {"path": "plugins/export-pdf.dll", "status": "changed", "oldKind": "file", "newKind": "file", "oldBytes": 1048576, "newBytes": 1114112, "deltaBytes": 65536, "percent": 6.25},
+    {"path": "plugins/export-webp.dll", "status": "added", "oldKind": null, "newKind": "file", "oldBytes": null, "newBytes": 786432, "deltaBytes": 786432, "percent": null},
+    {"path": "resources/icons.pak", "status": "changed", "oldKind": "file", "newKind": "file", "oldBytes": 3145728, "newBytes": 3014656, "deltaBytes": -131072, "percent": -4.17},
+    {"path": "resources/locales/sv.pak", "status": "added", "oldKind": null, "newKind": "file", "oldBytes": null, "newBytes": 405504, "deltaBytes": 405504, "percent": null}
+  ],
+  "byExtension": [
+    {"extension": ".dll", "oldBytes": 15546880, "newBytes": 17357824, "deltaBytes": 1810944, "percent": 11.65, "oldEntries": 6, "newEntries": 6, "counts": {"added": 1, "removed": 1, "changed": 2, "unchanged": 3}},
+    {"extension": ".exe", "oldBytes": 4812800, "newBytes": 5033984, "deltaBytes": 221184, "percent": 4.60, "oldEntries": 1, "newEntries": 1, "counts": {"added": 0, "removed": 0, "changed": 1, "unchanged": 0}},
+    {"extension": ".pak", "oldBytes": 4378624, "newBytes": 4653056, "deltaBytes": 274432, "percent": 6.27, "oldEntries": 4, "newEntries": 5, "counts": {"added": 1, "removed": 0, "changed": 1, "unchanged": 3}},
+    {"extension": ".pdb", "oldBytes": 0, "newBytes": 18874368, "deltaBytes": 18874368, "percent": null, "oldEntries": 0, "newEntries": 1, "counts": {"added": 1, "removed": 0, "changed": 0, "unchanged": 0}},
+    {"extension": ".txt", "oldBytes": 49284, "newBytes": 51051, "deltaBytes": 1767, "percent": 3.59, "oldEntries": 2, "newEntries": 2, "counts": {"added": 0, "removed": 0, "changed": 1, "unchanged": 1}}
+  ],
+  "directoryDepth": 1,
+  "byDirectory": [
+    {"directory": "bin", "oldBytes": 18786816, "newBytes": 38841344, "deltaBytes": 20054528, "percent": 106.75, "oldEntries": 5, "newEntries": 5, "counts": {"added": 1, "removed": 1, "changed": 2, "unchanged": 2}},
+    {"directory": "docs", "oldBytes": 49284, "newBytes": 51051, "deltaBytes": 1767, "percent": 3.59, "oldEntries": 2, "newEntries": 2, "counts": {"added": 0, "removed": 0, "changed": 1, "unchanged": 1}},
+    {"directory": "plugins", "oldBytes": 1572864, "newBytes": 2424832, "deltaBytes": 851968, "percent": 54.17, "oldEntries": 2, "newEntries": 3, "counts": {"added": 1, "removed": 0, "changed": 1, "unchanged": 1}},
+    {"directory": "resources", "oldBytes": 4378624, "newBytes": 4653056, "deltaBytes": 274432, "percent": 6.27, "oldEntries": 4, "newEntries": 5, "counts": {"added": 1, "removed": 0, "changed": 1, "unchanged": 3}}
+  ],
+  "thresholds": [
+    {"scope": "total", "limit": "10%", "limitType": "percent", "exceeded": true, "violations": [{"key": "total", "oldBytes": 24787588, "newBytes": 45970283, "deltaBytes": 21182695, "percent": 85.46}]},
+    {"scope": "file", "limit": "1MiB", "limitType": "bytes", "exceeded": true, "violations": [{"key": "bin/app.pdb", "oldBytes": 0, "newBytes": 18874368, "deltaBytes": 18874368, "percent": null}]},
+    {"scope": "extension", "limit": "25%", "limitType": "percent", "exceeded": false, "violations": []}
+  ],
+  "inaccessible": [],
+  "result": {"complete": true, "thresholdExceeded": true}
+}

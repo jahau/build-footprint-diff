@@ -1,0 +1,14 @@
+# Synthetic release build of a desktop app, version 1.4.0: <size><TAB><path>
+4812800	bin/app.exe
+2457600	bin/core.dll
+6291456	bin/render.dll
+89600	bin/zlib1.dll
+5135360	bin/libcrypto-3.dll
+1048576	plugins/export-pdf.dll
+524288	plugins/export-svg.dll
+3145728	resources/icons.pak
+412672	resources/locales/en.pak
+398336	resources/locales/fi.pak
+421888	resources/locales/de.pak
+1071	docs/LICENSE.txt
+48213	docs/THIRD-PARTY-NOTICES.txt
