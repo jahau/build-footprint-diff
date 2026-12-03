@@ -1,0 +1,40 @@
+build-footprint-diff 0.1.0
+v1.4.0: 13 files, 23.6 MiB (24787588 bytes)
+v1.5.0: 15 files, 43.8 MiB (45970283 bytes)
+Total change: +20.2 MiB (+85.46%, 21182695 bytes)
+Entries: 3 added, 1 removed, 5 size-changed, 7 unchanged
+
+By extension:
+             old       new      change           +added -removed ~changed
+  .dll  14.8 MiB  16.6 MiB    +1.7 MiB  +11.65%  +1 -1 ~2
+  .exe   4.6 MiB   4.8 MiB  +216.0 KiB   +4.60%  +0 -0 ~1
+  .pak   4.2 MiB   4.4 MiB  +268.0 KiB   +6.27%  +1 -0 ~1
+  .pdb       0 B  18.0 MiB   +18.0 MiB      new  +1 -0 ~0
+  .txt  48.1 KiB  49.9 KiB    +1.7 KiB   +3.59%  +0 -0 ~1
+
+By directory (depth 1):
+                  old       new      change            +added -removed ~changed
+  bin        17.9 MiB  37.0 MiB   +19.1 MiB  +106.75%  +1 -1 ~2
+  docs       48.1 KiB  49.9 KiB    +1.7 KiB    +3.59%  +0 -0 ~1
+  plugins     1.5 MiB   2.3 MiB  +832.0 KiB   +54.17%  +1 -0 ~1
+  resources   4.2 MiB   4.4 MiB  +268.0 KiB    +6.27%  +1 -0 ~1
+
+Largest changes:
+   +18.0 MiB    added  bin/app.pdb
+    +1.0 MiB  +16.67%  bin/render.dll
+  +768.0 KiB    added  plugins/export-webp.dll
+  +396.0 KiB    added  resources/locales/sv.pak
+  +216.0 KiB   +4.60%  bin/app.exe
+  -128.0 KiB   -4.17%  resources/icons.pak
+   -87.5 KiB  removed  bin/zlib1.dll
+   +64.0 KiB   +6.25%  plugins/export-pdf.dll
+    +1.7 KiB   +3.66%  docs/THIRD-PARTY-NOTICES.txt
+
+Thresholds:
+  total increase <= 10%: EXCEEDED (1)
+    total: +20.2 MiB (+85.46%)
+  file increase <= 1MiB: EXCEEDED (1)
+    bin/app.pdb: +18.0 MiB (no previous size)
+  extension increase <= 25%: ok
+
+Sizes are logical file sizes on disk from directory metadata; files were not opened. This is not a measurement of runtime memory use.
