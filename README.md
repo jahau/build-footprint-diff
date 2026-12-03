@@ -1,5 +1,9 @@
 # build-footprint-diff
 
+[![CI](https://github.com/jahau/build-footprint-diff/actions/workflows/ci.yml/badge.svg)](https://github.com/jahau/build-footprint-diff/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/jahau/build-footprint-diff)](https://github.com/jahau/build-footprint-diff/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 `build-footprint-diff` compares two build-output directories and shows how the build's footprint
 on disk changed: which files were added, removed or changed size, grouped by extension and by
 directory, with absolute and percentage differences. Optional thresholds turn it into a CI gate
