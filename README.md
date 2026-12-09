@@ -7,7 +7,7 @@
 `build-footprint-diff` compares two build-output directories and shows how the build's footprint
 on disk changed: which files were added, removed or changed size, grouped by extension and by
 directory, with absolute and percentage differences. Optional thresholds turn it into a CI gate
-against size regressions.
+against size regressions, from command-line options or a budget file with per-pattern limits.
 
 It is a small, dependency-free C++20 program for Windows, Linux and macOS. It only reads directory
 metadata: files are never opened, executed or loaded, and symbolic links are never followed.
@@ -74,6 +74,7 @@ build-footprint-diff [options] <old-dir> <new-dir>
 | `--max-file-increase <amount>` | Fail when any single file grows by more than `<amount>` (new files count from zero). |
 | `--max-extension-increase <amount>` | Fail when any extension group grows by more than `<amount>`. |
 | `--max-directory-increase <amount>` | Fail when any directory group (at `--depth`) grows by more than `<amount>`. |
+| `--budget <file>` | Read more limits, including limits for path patterns, from a [budget file](docs/budgets.md). |
 | `--max-entries <n>` | Refuse directories with more entries than this (default 10,000,000). |
 
 `<amount>` is a percentage such as `5%` or `2.5%` (at most two decimals), or a size: plain bytes
@@ -94,14 +95,40 @@ Exit codes:
 | Code | Meaning |
 |---|---|
 | 0 | Report written; no threshold exceeded. |
-| 1 | At least one threshold was exceeded. |
-| 2 | Usage error, or a directory is missing, not a directory, too large, or contains the other one. |
+| 1 | At least one threshold or budget limit was exceeded. |
+| 2 | Usage error, an invalid or unreadable budget file, or a directory is missing, not a directory, too large, or contains the other one. |
 | 3 | Some entries could not be read (listed in the report) and no threshold was exceeded. An incomplete inventory is never reported as a clean pass. |
+
+### Budget files
+
+`--budget <file>` reads limits from a small versioned text file that lives in the repository. It
+takes the same limits as the options above and adds limits for path patterns, for all matching
+files together or for each one:
+
+```ini
+version = 1
+max-total-increase = 5%
+
+[pattern "bin/**/*.dll"]
+max-total-increase = 10%
+max-file-increase = 1MiB
+
+[pattern "**/*.pdb"]
+max-file-increase = 0
+```
+
+The report shows each budget limit with its line in the file, the measured change and how far a
+limit was exceeded. An invalid budget file stops the run with exit code 2 and a message naming the
+line. See [docs/budgets.md](docs/budgets.md) for the format, pattern syntax and CI examples, and
+[examples/budgets](examples/budgets) for example files. Without `--budget`, output and exit codes
+are unchanged.
 
 ### In CI
 
 ```yaml
 - run: build-footprint-diff --max-total-increase 5% --max-file-increase 1MiB baseline/ dist/
+# or, with the limits kept in the repository:
+- run: build-footprint-diff --budget ci/size-budget.ini baseline/ dist/
 ```
 
 Keep the baseline from the last release (for example as a downloaded artifact) and compare the
