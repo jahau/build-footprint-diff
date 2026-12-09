@@ -1,5 +1,5 @@
 # End-to-end tests of the command-line interface: exit codes, usage errors, threshold
-# boundaries, Unicode arguments and paths. Run by CTest (see CMakeLists.txt).
+# boundaries, budget files, Unicode arguments and paths. Run by CTest (see CMakeLists.txt).
 cmake_minimum_required(VERSION 3.20)
 
 file(REMOVE_RECURSE "${WORK_DIR}")
@@ -95,9 +95,63 @@ run_case(unicode-added 0 "resurssit/naïve file\\.txt" unicode-vanha unicode-uus
 run_case(unicode-json 0 "\"path\": \"resurssit/ääni\\.pak\"" --format json unicode-vanha unicode-uusi)
 run_case(unicode-cjk-group 0 "\"directory\": \"日本語\"" --format json unicode-vanha unicode-uusi)
 
+
+# Budget files (--budget). Trees a -> b: x.bin 1000 -> 1050 (+5%), total 1500 -> 1550 (+3.33%).
+file(WRITE "${WORK_DIR}/pass.ini" "# passes\nversion = 1\nmax-total-increase = 5%\n\n[pattern \"*.bin\"]\nmax-file-increase = 50\nmax-total-increase = 5%\n")
+file(WRITE "${WORK_DIR}/fail.ini" "version = 1\n[pattern \"*.bin\"]\nmax-file-increase = 49\n")
+# file(WRITE) uses the platform line ending; CONFIGURE writes CRLF on every platform.
+file(CONFIGURE OUTPUT "${WORK_DIR}/crlf.ini" CONTENT "version = 1\n[pattern \"**/*.so\"]   # libraries\nmax-total-increase = 199\n" NEWLINE_STYLE CRLF)
+file(WRITE "${WORK_DIR}/new-pct.ini" "version = 1\nmax-total-increase = 20%\n[pattern \"lib/**\"]\nmax-file-increase = 1%\n")
+file(WRITE "${WORK_DIR}/nomatch.ini" "version = 1\n[pattern \"bin/**\"]\nmax-total-increase = 0\n")
+file(WRITE "${WORK_DIR}/bad-key.ini" "version = 1\nmax-increase = 5%\n")
+file(WRITE "${WORK_DIR}/bad-version.ini" "version = 2\nmax-total-increase = 5%\n")
+file(WRITE "${WORK_DIR}/bad-amount.ini" "version = 1\n\n[pattern \"*.bin\"]\nmax-file-increase = 5 parsecs\n")
+file(WRITE "${WORK_DIR}/bad-pattern.ini" "version = 1\n[pattern \"lib\\*.so\"]\nmax-file-increase = 1\n")
+file(WRITE "${WORK_DIR}/no-version.ini" "max-total-increase = 5%\n")
+file(WRITE "${WORK_DIR}/empty.ini" "")
+file(WRITE "${WORK_DIR}/budjetti-ä.ini" "version = 1\nmax-total-increase = 1%\n")
+
+run_case(budget-pass 0 "total increase <= 5% \\(budget line 3\\): ok \\(\\+50 B \\(\\+3\\.33%\\), 1\\.5 KiB -> 1\\.5 KiB\\).*Budget: passed \\(3 limits\\)" --budget pass.ini a b)
+run_case(budget-pattern-equal-ok 0 "pattern-file \"\\*\\.bin\" increase <= 50 \\(budget line 6\\): ok \\(1 matching entry\\)" --budget pass.ini a b)
+run_case(budget-pattern-sum-equal-ok 0 "pattern \"\\*\\.bin\" increase <= 5% \\(budget line 7\\): ok" --budget pass.ini a b)
+run_case(budget-fail 1 "pattern-file \"\\*\\.bin\" increase <= 49 \\(budget line 3\\): EXCEEDED \\(1\\)\n    x\\.bin: \\+50 B \\(\\+5\\.00%\\), 1000 -> 1050 bytes, over the limit by 1 B \\(1 byte\\).*Budget: FAILED \\(1 of 1 limit exceeded\\)" --budget fail.ini a b)
+run_case(budget-inline-value 1 "EXCEEDED" --budget=fail.ini a b)
+run_case(budget-and-options 1 "Thresholds \\(budget file pass\\.ini\\):\n  total increase <= 1%: EXCEEDED.*Budget: passed" --max-total-increase 1% --budget pass.ini a b)
+run_case(budget-crlf 1 "pattern \"\\*\\*/\\*\\.so\" increase <= 199 \\(budget line 3\\): EXCEEDED \\(1\\)\n    2 matching entries: \\+200 B \\(\\+40\\.00%\\), 500 -> 700 bytes, over the limit by 1 B" --budget crlf.ini a grow)
+run_case(budget-zero-baseline 0 "total increase <= 20% \\(budget line 2\\): ok \\(\\+1\\.5 KiB \\(no previous size\\), 0 B -> 1\\.5 KiB; percentage not applicable without a previous size\\)" --budget new-pct.ini empty1 a)
+run_case(budget-new-file-pct 0 "pattern-file \"lib/\\*\\*\" increase <= 1% \\(budget line 4\\): ok \\(2 matching entries; 1 increase without a previous size not checked\\)" --budget new-pct.ini a grow)
+run_case(budget-no-match 0 "ok \\(no matching entries on either side; check the pattern\\)" --budget nomatch.ini a b)
+run_case(budget-decrease 0 "Budget: passed" --budget fail.ini b a)
+run_case(budget-json 1 "\"schemaVersion\": \"1\\.1\".*\"budgetFile\": \"fail\\.ini\".*\"scope\": \"pattern-file\", \"pattern\": \"\\*\\.bin\", \"limit\": \"49\", \"limitType\": \"bytes\", \"budgetLine\": 3, \"exceeded\": true, \"matchedEntries\": 1" --format json --budget fail.ini a b)
+run_case(json-without-budget-is-1.0 0 "\"schemaVersion\": \"1\\.0\"" --format json --max-total-increase 5% a b)
+run_case(budget-unicode-file 1 "Thresholds \\(budget file budjetti-ä\\.ini\\):" --budget budjetti-ä.ini a b)
+
+# Invalid budget files and arguments: exit code 2 with the file name, line and reason.
+run_case(budget-bad-key 2 "budget file bad-key\\.ini: line 2: unknown setting \"max-increase\"; expected max-total-increase" --budget bad-key.ini a b)
+run_case(budget-bad-version 2 "line 1: unsupported budget file version \"2\"; this build supports version 1" --budget bad-version.ini a b)
+run_case(budget-bad-amount 2 "line 4: max-file-increase: unknown unit" --budget bad-amount.ini a b)
+run_case(budget-windows-separator 2 "line 2: pattern \"lib\\\\\\*\\.so\": use / as the path separator" --budget bad-pattern.ini a b)
+run_case(budget-no-version 2 "line 1: the first setting must be \"version = 1\"" --budget no-version.ini a b)
+run_case(budget-empty 2 "budget file empty\\.ini: missing \"version = 1\"" --budget empty.ini a b)
+run_case(budget-missing 2 "budget file missing\\.ini: not found\nSee docs/budgets\\.md" --budget missing.ini a b)
+run_case(budget-directory 2 "budget file a: is a directory, not a budget file" --budget a a b)
+run_case(budget-twice 2 "--budget can be given only once" --budget pass.ini --budget fail.ini a b)
+run_case(budget-no-value 2 "--budget needs a value" a b --budget)
+run_case(budget-before-directories 2 "budget file bad-key\\.ini" --budget bad-key.ini does-not-exist b)
+
 # Absolute paths of the inputs never appear in reports.
 execute_process(COMMAND "${CLI}" --format json "${WORK_DIR}/a" "${WORK_DIR}/b" OUTPUT_VARIABLE out ENCODING UTF8)
 string(FIND "${out}" "${WORK_DIR}" pos)
 if(NOT pos EQUAL -1)
   message(SEND_ERROR "[no-absolute-paths] report contains the input path")
 endif()
+execute_process(COMMAND "${CLI}" --format json --budget "${WORK_DIR}/pass.ini" "${WORK_DIR}/a" "${WORK_DIR}/b" OUTPUT_VARIABLE out ENCODING UTF8)
+string(FIND "${out}" "${WORK_DIR}" pos)
+if(NOT pos EQUAL -1)
+  message(SEND_ERROR "[no-absolute-paths-budget] report contains the input or budget file path")
+endif()
+
+# The example budget files in the repository stay valid.
+foreach(example minimal release)
+  run_case(example-budget-${example} 0 "Budget: passed" --budget "${SOURCE_DIR}/examples/budgets/${example}.ini" a same)
+endforeach()

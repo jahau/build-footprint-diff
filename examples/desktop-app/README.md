@@ -33,3 +33,19 @@ intended change, from a configured build directory:
 cmake -DUPDATE=ON -DCLI=$PWD/build/build-footprint-diff -DMAKE_TREE=$PWD/build/make_tree \
       -DSOURCE_DIR=$PWD -DWORK_DIR=$PWD/build/demo -P tests/demo_test.cmake
 ```
+
+## With a budget file
+
+[budget.ini](budget.ini) keeps the limits in a file and adds limits for path patterns: DLLs, debug
+symbols, plugins and translations. See [docs/budgets.md](../../docs/budgets.md).
+
+```console
+build-footprint-diff --old-label v1.4.0 --new-label v1.5.0 --budget budget.ini old new
+```
+
+Results: [budget-report.txt](budget-report.txt) and [budget-report.json](budget-report.json). The
+exit code is 1: the total grew by more than 25 %, and the `**/*.pdb` pattern allows no debug
+symbols at all. The DLLs grew by 6.86 % together (limit 10 %), and `bin/render.dll` grew by exactly
+the 1 MiB per-file limit, so both pass. The new WebP plugin has no previous size, so the 10 %
+per-plugin limit cannot check it; the report says so, and the 1 MiB limit for all plugins together
+still covers it. The demo test checks these reports byte for byte as well.

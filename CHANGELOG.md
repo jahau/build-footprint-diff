@@ -7,6 +7,28 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Budget files (`--budget <file>`): size limits kept in a small, versioned text file
+  ([docs/budgets.md](docs/budgets.md)). They take the same total, file, extension and directory
+  limits as the `--max-*-increase` options, as percentages or sizes, and add limits for path
+  patterns (`*`, `?`, `**`): the combined growth of all matching entries
+  (`max-total-increase`) and the growth of each matching entry (`max-file-increase`).
+- Clearer diagnostics for budget limits: the budget file line, the measured change with exact
+  byte counts, how far a limit was exceeded, patterns that match nothing, increases a percentage
+  could not check, and an overall `Budget: passed` / `Budget: FAILED` line.
+- Strict budget file validation with file name, line number and reason (exit code 2), including
+  Windows separators, drive letters and other pattern forms that would silently match nothing.
+- JSON schema 1.1 for reports made with a budget file: `budgetFile`, and `pattern`, `budgetLine`,
+  `matchedEntries`, `notChecked` and `measured` on budget limits. Additive to 1.0.
+- Example budget files in [examples/budgets](examples/budgets) and a budget demo with committed
+  reports in [examples/desktop-app](examples/desktop-app), checked byte for byte by CTest.
+
+### Unchanged
+
+- Without `--budget`, the text and JSON reports (schema 1.0) and the exit codes are exactly as in
+  0.1.0. A budget limit that is exceeded gives exit code 1, like a threshold option.
+
 ## [0.1.0] - 2026-12-02
 
 ### Added
