@@ -3,6 +3,7 @@
 #include <exception>
 #include <filesystem>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -11,6 +12,7 @@
 #include <io.h>
 #endif
 
+#include "budget.hpp"
 #include "diff.hpp"
 #include "inventory.hpp"
 #include "report.hpp"
@@ -45,14 +47,17 @@ const char* const kUsageBody =
     "                                  Fail when any extension group grows by more than <amount>\n"
     "  --max-directory-increase <amount>\n"
     "                                  Fail when any directory group grows by more than <amount>\n"
+    "  --budget <file>                 Read more limits, including limits for path patterns, from a\n"
+    "                                  budget file (see docs/budgets.md)\n"
     "  --max-entries <n>               Refuse trees with more entries (default: 10000000)\n"
     "  --help, --version\n"
     "\n"
     "<amount> is a percentage (5%, 2.5%) or a size (1048576, 512KiB, 1.5MiB, 10MB). Limits can be\n"
     "repeated. A change equal to the limit passes. Percentages do not apply to new files or groups.\n"
     "\n"
-    "Exit codes: 0 no threshold exceeded; 1 a threshold was exceeded; 2 usage or input error;\n"
-    "3 some entries could not be read (the report lists them) and no threshold was exceeded.\n";
+    "Exit codes: 0 no threshold exceeded; 1 a threshold or budget limit was exceeded; 2 usage or\n"
+    "input error, including an invalid budget file; 3 some entries could not be read (the report\n"
+    "lists them) and no threshold was exceeded.\n";
 
 struct Options {
     fs::path old_dir;
@@ -64,6 +69,7 @@ struct Options {
     std::size_t top = 20;
     std::uint64_t max_entries = 10'000'000;
     std::vector<bfd::Threshold> thresholds;
+    std::optional<fs::path> budget;
 };
 
 struct UsageError {
@@ -133,6 +139,15 @@ Options parse_args(const std::vector<fs::path::string_type>& args, bool& help, b
             if (i + 1 >= args.size()) throw UsageError{flag + " needs a value"};
             return bfd::native_to_utf8(args[++i]);
         };
+        // A path value taken from the native argument, so no file name is lost in conversion.
+        auto path_value = [&]() -> fs::path {
+            if (inline_value) {
+                const auto& native = args[i];
+                return fs::path(native.substr(native.find(static_cast<fs::path::value_type>('=')) + 1));
+            }
+            if (i + 1 >= args.size()) throw UsageError{flag + " needs a value"};
+            return fs::path(args[++i]);
+        };
         auto add_threshold = [&](bfd::Scope scope) {
             std::string error;
             const auto limit = bfd::parse_limit(value(), error);
@@ -153,6 +168,10 @@ Options parse_args(const std::vector<fs::path::string_type>& args, bool& help, b
             o.new_label = value();
         } else if (flag == "--max-entries") {
             o.max_entries = parse_count(flag, value(), UINT64_MAX / 2);
+        } else if (flag == "--budget") {
+            if (o.budget) throw UsageError{"--budget can be given only once"};
+            o.budget = path_value();
+            if (o.budget->empty()) throw UsageError{"--budget needs a file name"};
         } else if (flag == "--max-total-increase") {
             add_threshold(bfd::Scope::total);
         } else if (flag == "--max-file-increase") {
@@ -194,6 +213,19 @@ int run(const std::vector<fs::path::string_type>& args) {
         write_out(std::string(bfd::kVersion) + "\n");
         return kExitOk;
     }
+    // The budget file is read before the directories so that a broken budget fails fast.
+    std::string budget_name;
+    if (o.budget) {
+        std::string error;
+        const auto budget = bfd::load_budget(*o.budget, error);
+        if (!budget) {
+            write_err("build-footprint-diff: budget file " + bfd::display_safe(bfd::path_to_utf8(*o.budget)) + ": " + error +
+                      "\nSee docs/budgets.md for the format.\n");
+            return kExitUsage;
+        }
+        budget_name = budget->file_name;
+        o.thresholds.insert(o.thresholds.end(), budget->thresholds.begin(), budget->thresholds.end());
+    }
     if (contains(o.old_dir, o.new_dir) || contains(o.new_dir, o.old_dir)) {
         write_err("build-footprint-diff: the two directories must be separate (neither may contain the other)\n");
         return kExitUsage;
@@ -222,8 +254,14 @@ int run(const std::vector<fs::path::string_type>& args) {
     in.old_inv = &old_inv;
     in.new_inv = &new_inv;
     in.diff = &diff;
-    in.thresholds = bfd::evaluate_thresholds(diff, o.thresholds);
+    try {
+        in.thresholds = bfd::evaluate_thresholds(diff, o.thresholds);
+    } catch (const std::overflow_error& e) {
+        write_err(std::string("build-footprint-diff: ") + e.what() + "\n");
+        return kExitUsage;
+    }
     in.top = o.top;
+    in.budget_name = budget_name;
     write_out(o.json ? bfd::render_json(in) : bfd::render_text(in));
     if (bfd::any_violation(in.thresholds)) return kExitThreshold;
     if (!bfd::complete(in)) return kExitIncomplete;

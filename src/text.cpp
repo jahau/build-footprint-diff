@@ -172,6 +172,16 @@ std::string native_to_utf8(const std::filesystem::path::string_type& native) {
     return out;
 }
 
+bool is_valid_utf8(std::string_view s) {
+    for (std::size_t i = 0; i < s.size();) {
+        std::uint32_t cp = 0;
+        const std::size_t len = decode_utf8(s, i, cp);
+        if (len == 0) return false;
+        i += len;
+    }
+    return true;
+}
+
 std::string display_safe(std::string_view s) {
     std::string out;
     out.reserve(s.size());
