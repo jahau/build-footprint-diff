@@ -34,8 +34,10 @@ else()
 endif()
 
 add_library(bfd_core STATIC
+  src/budget.cpp
   src/diff.cpp
   src/inventory.cpp
+  src/pattern.cpp
   src/report.cpp
   src/text.cpp
 )

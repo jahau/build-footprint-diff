@@ -43,6 +43,9 @@ std::string path_to_utf8(const std::filesystem::path& p);
 /// path_to_utf8, without changing separators. Used for command-line arguments.
 std::string native_to_utf8(const std::filesystem::path::string_type& native);
 
+/// True when `s` is valid, shortest-form UTF-8 (no surrogates, nothing above U+10FFFF).
+bool is_valid_utf8(std::string_view s);
+
 /// Makes UTF-8 text safe to print: invalid bytes become \xNN; C0/C1 controls, DEL, line and
 /// paragraph separators and bidirectional formatting characters become \u{XXXX}.
 std::string display_safe(std::string_view utf8);
