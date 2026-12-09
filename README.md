@@ -14,7 +14,7 @@ metadata: files are never opened, executed or loaded, and symbolic links are nev
 
 ```console
 $ build-footprint-diff --old-label v1.4.0 --new-label v1.5.0 --max-file-increase 1MiB release-1.4.0 release-1.5.0
-build-footprint-diff 0.1.0
+build-footprint-diff 0.2.0
 v1.4.0: 13 files, 23.6 MiB (24787588 bytes)
 v1.5.0: 15 files, 43.8 MiB (45970283 bytes)
 Total change: +20.2 MiB (+85.46%, 21182695 bytes)

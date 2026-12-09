@@ -13,7 +13,7 @@
 
 namespace bfd {
 
-inline constexpr const char* kVersion = "0.1.0";
+inline constexpr const char* kVersion = "0.2.0";
 /// JSON schema version. Reports without a budget file are unchanged schema 1.0; a budget file adds
 /// the optional fields of schema 1.1 (see docs/output-format.md).
 inline constexpr const char* kReportSchemaVersion = "1.0";
