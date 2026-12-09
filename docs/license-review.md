@@ -1,6 +1,8 @@
 # Dependency and licence review
 
-Reviewed for v0.1.0 on 2026-12-02. build-footprint-diff is MIT-licensed.
+Reviewed for v0.2.0 on 2026-12-09; first reviewed for v0.1.0 on 2026-12-02.
+build-footprint-diff is MIT-licensed. v0.2.0 adds no dependencies: the budget file parser and the
+pattern matcher are written for this project.
 
 ## Runtime
 
