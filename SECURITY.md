@@ -16,6 +16,8 @@ build-footprint-diff is meant to be safe to run on build output you did not prod
 - **Safe output.** Reports contain only relative paths and the labels you choose, never the
   absolute input paths. Names are escaped so that control characters, bidirectional overrides and
   invalid UTF-8 cannot manipulate a terminal or break JSON.
+- **Budget files.** The only file that is opened is the budget file named with `--budget`, and
+  only to read it (at most 1 MiB). It is parsed strictly; reports show its name, not its path.
 - **No network, no writes.** The tool writes only its report to standard output.
 
 CI builds with warnings as errors on GCC, Clang, Apple Clang and MSVC and runs the tests under
