@@ -7,6 +7,8 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-09
+
 ### Added
 
 - Budget files (`--budget <file>`): size limits kept in a small, versioned text file
@@ -49,5 +51,6 @@ All notable changes are documented here. The format follows
 - Unit, integration and CLI tests with synthetic build directories, a byte-for-byte demo test,
   and CI on Linux (GCC, Clang), macOS (Apple Clang) and Windows (MSVC) plus an ASan/UBSan job.
 
-[Unreleased]: https://github.com/jahau/build-footprint-diff/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/jahau/build-footprint-diff/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/jahau/build-footprint-diff/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/jahau/build-footprint-diff/releases/tag/v0.1.0
