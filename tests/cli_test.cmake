@@ -46,7 +46,7 @@ make_tree(unicode-vanha "10\tresurssit/ääni.pak" "20\t日本語/ファイル.b
 make_tree(unicode-uusi "15\tresurssit/ääni.pak" "20\t日本語/ファイル.bin" "5\tresurssit/naïve file.txt")
 make_tree(nested "1\touter.bin" "1\tinner/inner.bin")
 
-run_case(version 0 "^0\\.1\\.0\n$" --version)
+run_case(version 0 "^0\\.2\\.0\n$" --version)
 run_case(help 0 "Usage:" --help)
 run_case(no-args 2 "expected two directories")
 run_case(one-arg 2 "expected two directories" a)

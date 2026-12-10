@@ -22,7 +22,7 @@ as `\xNN`.
 ```json
 {
   "schemaVersion": "1.0",
-  "tool": {"name": "build-footprint-diff", "version": "0.1.0"},
+  "tool": {"name": "build-footprint-diff", "version": "0.2.0"},
   "old": {"label": "v1.4.0", "files": 13, "symlinks": 0, "otherEntries": 0, "bytes": 24787588, "inaccessible": 0},
   "new": {"label": "v1.5.0", "files": 15, "symlinks": 0, "otherEntries": 0, "bytes": 45970283, "inaccessible": 0},
   "total": {"key": "total", "oldBytes": 24787588, "newBytes": 45970283, "deltaBytes": 21182695, "percent": 85.46,
